@@ -178,10 +178,18 @@ class UploadTests(ServerCase):
     def test_an_existing_directory_is_a_conflict_without_a_partial_file(self):
         (self.inbox / "folder").mkdir()
 
-        response, _ = self.send("folder")
+        pending = []
+        report = server.BridgeHandler._error
+
+        def record_error(handler, status, message):
+            pending.extend(p.name for p in self.inbox.iterdir())
+            return report(handler, status, message)
+
+        with patch.object(server.BridgeHandler, "_error", record_error):
+            response, _ = self.send("folder")
 
         self.assertEqual(response.status, 409)
-        self.assertEqual([p.name for p in self.inbox.iterdir()], ["folder"])
+        self.assertEqual(pending, ["folder"])
 
     def test_in_flight_upload_reserves_capacity_before_reading_the_body(self):
         for index in range(2):

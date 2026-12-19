@@ -139,12 +139,12 @@ publication without replacement.
 
 ```sh
 make test
-uvx --from ruff==0.16.5 ruff check src tests bin/backchannel README.md
-uvx --from ruff==0.16.5 ruff format --check src tests bin/backchannel README.md
+uvx --from ruff==0.17.8 ruff check src tests bin/backchannel README.md
+uvx --from ruff==0.17.8 ruff format --check src tests bin/backchannel README.md
 ```
 
 `make lint` runs the same checks when Ruff is on PATH. CI tests Python 3.11,
-3.12, and 3.13 on macOS and Linux. Tests use temporary directories, synthetic
+3.12, 3.13, 3.14, and 3.15 on macOS and Linux. Tests use temporary directories, synthetic
 transcripts, and loopback servers on ephemeral ports.
 
 Start with [test_server.py](tests/test_server.py) for authentication, traversal,

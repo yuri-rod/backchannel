@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Remove the temporary upload before reporting a conflict or timeout so clients can retry immediately.
+
 ## 0.1.2 - 2026-10-28
 
 - Parse transcript records one at a time instead of keeping a second copy of the

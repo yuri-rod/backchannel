@@ -114,7 +114,6 @@ class BridgeHandler(BaseHTTPRequestHandler):
             return
 
         inbox = config.inbox
-        temporary = None
         try:
             # Reserve a slot before another request checks the capacity. Slow
             # bodies stream outside the lock, but their temporary files count.
@@ -125,22 +124,22 @@ class BridgeHandler(BaseHTTPRequestHandler):
                     return
                 handle, name_on_disk = tempfile.mkstemp(dir=inbox, prefix=".upload-")
                 temporary = Path(name_on_disk)
-            written = self._drain(declared, handle)
-            # Linking publishes the complete file atomically and refuses an
-            # existing name, including a symlink, without overwriting it.
-            os.link(temporary, inbox / name)
+            try:
+                written = self._drain(declared, handle)
+                # Linking publishes the complete file atomically and refuses an
+                # existing name, including a symlink, without overwriting it.
+                os.link(temporary, inbox / name)
+            finally:
+                temporary.unlink(missing_ok=True)
         except FileExistsError:
             self._error(409, "file name already pending; choose another name")
             return
-        except (TimeoutError, OSError) as error:
-            if isinstance(error, TimeoutError):
-                self._error(408, "upload did not finish in time")
-            else:
-                self._error(500, f"could not store the file: {error.strerror}")
+        except TimeoutError:
+            self._error(408, "upload did not finish in time")
             return
-        finally:
-            if temporary is not None:
-                temporary.unlink(missing_ok=True)
+        except OSError as error:
+            self._error(500, f"could not store the file: {error.strerror}")
+            return
 
         self._send(200, f"received: {name} ({written} bytes)\n", "text/plain")
 
