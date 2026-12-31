@@ -46,7 +46,8 @@ def run(config, once=False, log=sys.stderr):
     while True:
         try:
             session, body = snapshot(config, tz)
-            signature = (session, session.stat().st_mtime_ns)
+            # A run can advance while the file selecting it stays unchanged.
+            signature = (session, body)
             if signature != previous:
                 write_atomic(target, body)
                 previous = signature
