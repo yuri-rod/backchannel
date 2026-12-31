@@ -1,9 +1,10 @@
 from ..models import TranscriptError
-from . import claude_code, codex
+from . import claude_code, codex, hexagon
 
 READERS = {
     claude_code.NAME: claude_code,
     codex.NAME: codex,
+    hexagon.NAME: hexagon,
 }
 
 

@@ -78,11 +78,37 @@ transcript while the server handles the browser and inbox.
 | Adapter | Session selection |
 | --- | --- |
 | `claude-code` | A directory containing JSONL sessions, or the Claude project directory derived from the workspace path |
+| `hexagon` | A private file containing one external run UUID on the machine running the local Hexagon control plane |
 | `codex` | An explicit rollout file, a directory containing `rollout-*.jsonl`, or sessions whose metadata `cwd` matches the workspace |
 
 The newest matching session by modification time wins. Codex discovery skips
 missing, invalid, or oversized metadata headers rather than selecting an
 unrelated workspace. Use an explicit rollout file to pin one conversation.
+
+### Watch one Hexagon run
+
+Install the optional [Hexagon Python SDK 0.2.0](https://github.com/NexusFox88/Hexagon/releases/tag/sdk-v0.2.0)
+in the mirror's environment. Set `bridge.agent = "hexagon"` and point
+`bridge.workspace` at a private file containing just the UUID returned by
+`job.id`. Keep it outside the share and inbox. Only the operator should be
+able to change which run the mirror reads.
+
+The mirror reads the selected run from the local control plane on each poll.
+It shows fixed status lines, including when review is needed. To share prose,
+the worker can explicitly send these events on an existing job.
+
+```python
+job.emit("question-1", "backchannel.user", {"text": "Did the checkout tests pass?"})
+job.emit("answer-1", "backchannel.assistant", {"text": "The free delivery check failed."})
+```
+
+Only send text intended for everyone with the link. The adapter ignores
+tool output, receipts, reasoning and all other payloads. It takes a fresh
+snapshot up to the last event known at the start of the poll. For long runs,
+increase `mirror.poll_seconds`. A failed poll leaves the last good transcript
+in place. Sending messages back still requires a separate inbox watcher.
+
+### Configuration and polling
 
 Configuration comes from `~/.config/backchannel/config.toml`, `--config`, or
 `BACKCHANNEL_CONFIG`. Individual `BACKCHANNEL_<SETTING>` environment variables
